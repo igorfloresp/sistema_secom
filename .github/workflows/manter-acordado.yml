@@ -1,0 +1,22 @@
+# O plano gratuito do Render adormece o serviço após 15 min sem tráfego (a primeira
+# requisição depois disso leva ~50 s). Este agendamento o mantém acordado no horário
+# comercial. Configure a variável do repositório API_URL (Settings > Secrets and
+# variables > Actions > Variables), ex.: https://pautas-secom-api.onrender.com
+# Obs.: o GitHub pode atrasar execuções agendadas; um monitor externo (UptimeRobot,
+# a cada 5 min) é mais pontual — ver README.
+name: Manter API acordada
+
+on:
+  schedule:
+    - cron: '*/10 10-23 * * 1-5' # 07h–20h50 em Brasília, dias de semana
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.API_URL != '' }}
+    steps:
+      - name: Chamar o health check
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 "${{ vars.API_URL }}/actuator/health"

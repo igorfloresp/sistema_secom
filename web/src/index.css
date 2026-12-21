@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Séries dos gráficos: par validado (CVD, contraste e croma) para cada tema. */
+  :root {
+    color-scheme: light;
+    --serie-1: #00959a;
+    --serie-2: #f26a1b;
+  }
+  .dark {
+    color-scheme: dark;
+    --serie-1: #14a6a6;
+    --serie-2: #ec6a1c;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply min-h-screen font-sans;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-lagoa-500 ring-offset-2 ring-offset-areia-50 dark:ring-offset-areia-950;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .cartao {
+    @apply rounded-2xl border border-areia-200/80 bg-white shadow-cartao dark:border-areia-800 dark:bg-areia-900;
+  }
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition
+      active:scale-[.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primario {
+    @apply btn bg-lagoa-700 text-white shadow-sm hover:bg-lagoa-800 dark:bg-lagoa-500 dark:text-lagoa-950 dark:hover:bg-lagoa-400;
+  }
+  .btn-secundario {
+    @apply btn border border-areia-200 bg-white text-areia-800 hover:bg-areia-100 dark:border-areia-700 dark:bg-areia-900 dark:text-areia-100 dark:hover:bg-areia-800;
+  }
+  .btn-fantasma {
+    @apply btn text-areia-700 hover:bg-areia-100 dark:text-areia-200 dark:hover:bg-areia-800;
+  }
+  .btn-perigo {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+  .campo {
+    @apply block w-full rounded-xl border border-areia-200 bg-white px-3.5 py-2.5 text-[15px] text-areia-900 shadow-sm
+      placeholder:text-areia-400 focus:border-lagoa-500 focus:outline-none focus:ring-2 focus:ring-lagoa-500/30
+      dark:border-areia-700 dark:bg-areia-900 dark:text-areia-50 dark:placeholder:text-areia-500;
+  }
+  .campo-invalido {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/30;
+  }
+  .rotulo {
+    @apply mb-1.5 block text-sm font-semibold text-areia-800 dark:text-areia-200;
+  }
+  .ajuda {
+    @apply mt-1.5 text-xs text-areia-500 dark:text-areia-400;
+  }
+  .titulo-pagina {
+    @apply text-2xl font-extrabold tracking-tight text-areia-900 sm:text-3xl dark:text-white;
+  }
+  .sobretitulo {
+    @apply text-xs font-bold uppercase tracking-[.14em] text-lagoa-700 dark:text-lagoa-300;
+  }
+}
+
+@layer utilities {
+  .pb-seguro {
+    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  }
+}
+
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+}

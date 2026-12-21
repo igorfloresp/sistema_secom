@@ -1,0 +1,29 @@
+# Blueprint do Render: New + > Blueprint > selecione este repositório.
+services:
+  - type: web
+    name: pautas-secom-api
+    runtime: docker
+    rootDir: api
+    plan: free
+    region: virginia
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL          # jdbc:postgresql://aws-0-us-east-1.pooler.supabase.com:5432/postgres
+        sync: false
+      - key: DATABASE_USER         # postgres.<project-ref>
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: SUPABASE_URL          # https://<project-ref>.supabase.co
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS  # https://<seu-app>.vercel.app
+        sync: false
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_PASSWORD
+        generateValue: true

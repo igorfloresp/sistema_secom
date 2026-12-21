@@ -1,0 +1,27 @@
+# Java
+api/target/
+*.class
+*.log
+
+# Node
+node_modules/
+web/dist/
+web/dev-dist/
+*.tsbuildinfo
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+web/.env.local
+
+# Editores
+.idea/
+*.iml
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+
+# Anotações pessoais (não versionar)
+dicas-do-lider.md
+desafio-completo.md
