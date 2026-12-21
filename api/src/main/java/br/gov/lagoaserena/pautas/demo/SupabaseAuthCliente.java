@@ -104,8 +104,16 @@ public class SupabaseAuthCliente {
                 .body(Sessao.class);
     }
 
+    /**
+     * Aceita os dois formatos de chave do Supabase: a "service_role" antiga é um JWT e vai também
+     * no Bearer; a nova "sb_secret_..." não é JWT e só pode ir no cabeçalho apikey (o gateway a
+     * troca por um token de serviço).
+     */
     private void admin(org.springframework.http.HttpHeaders h) {
-        h.set("apikey", config.serviceRoleKey());
-        h.setBearerAuth(config.serviceRoleKey());
+        String chave = config.serviceRoleKey();
+        h.set("apikey", chave);
+        if (chave != null && chave.startsWith("eyJ")) {
+            h.setBearerAuth(chave);
+        }
     }
 }
