@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.locks.ReentrantLock;
 
 import br.gov.lagoaserena.pautas.config.AppProperties;
 import br.gov.lagoaserena.pautas.dominio.CalendarioUteis;
@@ -64,6 +65,12 @@ public class SemeadorDemo {
     private final TransactionTemplate tx;
     private final CacheManager caches;
     private final PushService push;
+    /*
+     * ReentrantLock em vez de synchronized: no Java 21, uma virtual thread que espera o banco
+     * dentro de synchronized prende a thread do sistema. Com 1 CPU (plano grátis do Render),
+     * isso parava todas as requisições, inclusive o health check, durante a semeadura.
+     */
+    private final ReentrantLock trava = new ReentrantLock();
 
     public SemeadorDemo(JdbcClient jdbc, PautaRepository repo, PerfilRepository perfis, SecretariaRepository secretarias,
                         CalendarioUteis calendario, RelogioSla relogioSla, Clock relogioReal, SupabaseAuthCliente auth,
@@ -87,7 +94,16 @@ public class SemeadorDemo {
     }
 
     /** Cria (ou reaproveita) os usuários no Supabase Auth e os perfis correspondentes. */
-    public synchronized Map<String, UUID> garantirUsuarios() {
+    public Map<String, UUID> garantirUsuarios() {
+        trava.lock();
+        try {
+            return criarOuAtualizarUsuarios();
+        } finally {
+            trava.unlock();
+        }
+    }
+
+    private Map<String, UUID> criarOuAtualizarUsuarios() {
         String dominio = props.demo().emailDomain();
         String senha = props.demo().password();
         Map<String, UUID> existentes = auth.usuariosPorEmail();
@@ -109,7 +125,16 @@ public class SemeadorDemo {
     }
 
     /** Gera os dados de demonstração. Com {@code recomecar}, apaga tudo antes. */
-    public synchronized void semear(boolean recomecar) {
+    public void semear(boolean recomecar) {
+        trava.lock();
+        try {
+            gerarDados(recomecar);
+        } finally {
+            trava.unlock();
+        }
+    }
+
+    private void gerarDados(boolean recomecar) {
         Map<String, UUID> ids = garantirUsuarios();
         Long existentes = jdbc.sql("SELECT count(*) FROM pautas").query(Long.class).single();
         if (existentes > 0 && !recomecar) {

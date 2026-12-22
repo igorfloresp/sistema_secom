@@ -14,7 +14,8 @@ COPY --from=build /app/target/pautas-api.jar app.jar
 USER app
 
 # Ajustada para o plano grátis do Render (512 MB, CPU fracionada):
-# heap proporcional ao container, GC serial (menos threads) e compilação C1 (sobe mais rápido).
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k -XX:+ExitOnOutOfMemoryError"
+# heap proporcional ao container, GC serial (menos threads), compilação C1 (sobe mais rápido) e
+# 4 threads para as virtual threads (o container enxerga 1 CPU; assim uma espera longa não trava as outras).
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k -XX:+ExitOnOutOfMemoryError -Djdk.virtualThreadScheduler.parallelism=4"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

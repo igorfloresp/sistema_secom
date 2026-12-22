@@ -119,7 +119,7 @@ A máquina de estados (`AcaoPauta`) define quem pode fazer o quê e de qual stat
 ## Como testar
 
 ```bash
-cd api && mvn test        # 101 testes (Java 21; o Postgres de teste já vem embutido, sem Docker)
+cd api && mvn test        # 103 testes (Java 21; o Postgres de teste já vem embutido, sem Docker)
 cd web && npm test        # 34 testes
 ```
 

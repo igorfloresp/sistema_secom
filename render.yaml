@@ -6,7 +6,7 @@ services:
     rootDir: api
     plan: free
     region: virginia
-    healthCheckPath: /actuator/health
+    healthCheckPath: /actuator/health/liveness   # só confere se o processo responde, sem depender do banco
     autoDeploy: true
     envVars:
       - key: DATABASE_URL          # jdbc:postgresql://aws-0-us-east-1.pooler.supabase.com:5432/postgres

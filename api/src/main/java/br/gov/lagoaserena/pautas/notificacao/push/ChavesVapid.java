@@ -4,6 +4,7 @@ import java.security.KeyPair;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
 import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
 
 import br.gov.lagoaserena.pautas.config.AppProperties;
@@ -25,6 +26,8 @@ public class ChavesVapid {
     private final JdbcClient jdbc;
     private final AppProperties.Push config;
     private volatile KeyPair par;
+    /** Lock em vez de synchronized: o carregamento acessa o banco e roda em virtual threads. */
+    private final ReentrantLock trava = new ReentrantLock();
 
     public ChavesVapid(JdbcClient jdbc, AppProperties props) {
         this.jdbc = jdbc;
@@ -46,11 +49,14 @@ public class ChavesVapid {
     private KeyPair par() {
         KeyPair p = par;
         if (p == null) {
-            synchronized (this) {
+            trava.lock();
+            try {
                 if (par == null) {
                     par = carregar();
                 }
                 p = par;
+            } finally {
+                trava.unlock();
             }
         }
         return p;
