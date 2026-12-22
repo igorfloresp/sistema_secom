@@ -43,6 +43,17 @@ export function AvisoNovaVersao() {
         disabled={atualizando}
         onClick={() => {
           setAtualizando(true)
+          // A biblioteca só recarrega sozinha quando a versão nova foi achada no carregamento da
+          // página; achada pela verificação periódica, ela ativa mas não recarrega. Recarregamos aqui
+          // quando a versão nova assume e, se o aviso não vier, depois de 4 s de qualquer jeito.
+          let recarregou = false
+          const recarregar = () => {
+            if (recarregou) return
+            recarregou = true
+            window.location.reload()
+          }
+          navigator.serviceWorker?.addEventListener('controllerchange', recarregar, { once: true })
+          setTimeout(recarregar, 4000)
           void updateServiceWorker(true)
         }}
       >
