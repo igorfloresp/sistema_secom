@@ -2,7 +2,7 @@
 
 Um canal único para as 12 secretarias sugerirem pautas à Secretaria de Comunicação: da sugestão à matéria publicada, com prazos controlados, avisos no celular e relatório mensal para o prefeito.
 
-**Demonstração:** `https://<seu-app>.vercel.app`. Na tela de entrada, escolha um perfil e entre com um clique, sem senha:
+**Demonstração:** <https://sistema-secom-lake.vercel.app>. Se o primeiro acesso demorar até 1 minuto, é o servidor gratuito acordando. Na tela de entrada, escolha um perfil e entre com um clique, sem senha:
 
 | Perfil | Quem é | O que vale mostrar |
 |---|---|---|
