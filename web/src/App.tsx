@@ -16,6 +16,8 @@ const Producao = lazy(() => import('./pages/jornalista/Producao'))
 const Agenda = lazy(() => import('./pages/Agenda'))
 const Painel = lazy(() => import('./pages/secom/Painel'))
 const RelatorioPrefeito = lazy(() => import('./pages/secom/RelatorioPrefeito'))
+const Equipe = lazy(() => import('./pages/secom/Equipe'))
+const TrocarSenha = lazy(() => import('./pages/TrocarSenha'))
 
 function TelaCarregando({ texto = 'Carregando…' }: { texto?: string }) {
   return (
@@ -44,6 +46,8 @@ function Protegida({ papeis, children }: { papeis?: Papel[]; children: ReactNode
       </div>
     )
   }
+  // Quem entrou com a senha provisória cria a própria antes de qualquer outra tela.
+  if (me.senhaProvisoria && local.pathname !== '/trocar-senha') return <Navigate to="/trocar-senha" replace />
   if (papeis && !papeis.includes(me.papel)) return <Navigate to={inicioDo(me.papel)} replace />
   return <>{children}</>
 }
@@ -60,6 +64,14 @@ export function App() {
     <Suspense fallback={<TelaCarregando />}>
       <Routes>
         <Route path="/entrar" element={<Entrar />} />
+        <Route
+          path="/trocar-senha"
+          element={
+            <Protegida>
+              <TrocarSenha />
+            </Protegida>
+          }
+        />
         <Route
           path="/painel/relatorio"
           element={
@@ -84,6 +96,7 @@ export function App() {
           <Route path="/producao" element={<Protegida papeis={['JORNALISTA']}><Producao /></Protegida>} />
           <Route path="/agenda" element={<Agenda />} />
           <Route path="/painel" element={<Protegida papeis={SECOM}><Painel /></Protegida>} />
+          <Route path="/equipe" element={<Protegida papeis={SECOM}><Equipe /></Protegida>} />
           <Route path="*" element={<Inicio />} />
         </Route>
       </Routes>

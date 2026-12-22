@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import br.gov.lagoaserena.pautas.dominio.Papel;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -28,6 +29,12 @@ public class PerfilRepository {
                 .param(id)
                 .query(PerfilRepository::mapear)
                 .optional();
+    }
+
+    /** Tira o perfil do cache: depois de desativar ou mudar o papel, vale já na próxima requisição. */
+    @CacheEvict(CACHE)
+    public void esquecer(UUID id) {
+        // só a anotação importa
     }
 
     public List<Perfil> listarPorPapel(Papel papel) {

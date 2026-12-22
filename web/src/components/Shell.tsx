@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { BarChart3, CalendarDays, FilePlus2, Inbox, KanbanSquare, LogOut, Moon, Newspaper, Sun } from 'lucide-react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { BarChart3, CalendarDays, FilePlus2, Inbox, KanbanSquare, KeyRound, LogOut, Moon, Newspaper, Sun, Users } from 'lucide-react'
 import clsx from 'clsx'
 import { useAuth, useMe } from '@/auth/AuthProvider'
 import { useNotificacoesAoVivo } from '@/hooks/useRealtime'
@@ -32,6 +32,7 @@ function menuDo(papel: Papel): ItemMenu[] {
         { para: '/quadro', rotulo: 'Quadro', icone: <KanbanSquare className="h-5 w-5" /> },
         agenda,
         { para: '/painel', rotulo: 'Painel', icone: <BarChart3 className="h-5 w-5" /> },
+        { para: '/equipe', rotulo: 'Equipe', icone: <Users className="h-5 w-5" /> },
       ]
   }
 }
@@ -97,6 +98,11 @@ export function Shell() {
             </div>
           </div>
           <div className="mt-3 flex gap-2">
+            {!me.demonstracao && (
+              <Link to="/trocar-senha" className="btn-secundario flex-1 px-2" aria-label="Trocar senha" title="Trocar senha">
+                <KeyRound className="h-4 w-4" />
+              </Link>
+            )}
             <button type="button" onClick={alternarTema} className="btn-secundario flex-1 px-2" aria-label="Alternar tema claro/escuro">
               {tema === 'escuro' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -126,6 +132,11 @@ export function Shell() {
           </p>
           <div className="flex items-center gap-1">
             <SinoNotificacoes />
+            {!me.demonstracao && (
+              <Link to="/trocar-senha" className="btn-fantasma px-2.5 lg:hidden" aria-label="Trocar senha">
+                <KeyRound className="h-5 w-5" />
+              </Link>
+            )}
             <button type="button" onClick={alternarTema} className="btn-fantasma px-2.5 lg:hidden" aria-label="Alternar tema claro/escuro">
               {tema === 'escuro' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </button>

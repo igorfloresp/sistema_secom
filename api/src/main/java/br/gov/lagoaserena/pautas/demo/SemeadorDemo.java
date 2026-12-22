@@ -17,6 +17,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
+import br.gov.lagoaserena.pautas.usuario.SupabaseAuthCliente;
 import br.gov.lagoaserena.pautas.config.AppProperties;
 import br.gov.lagoaserena.pautas.dominio.CalendarioUteis;
 import br.gov.lagoaserena.pautas.dominio.MotivoArquivamento;

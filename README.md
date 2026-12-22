@@ -10,7 +10,7 @@ Um canal único para as 12 secretarias sugerirem pautas à Secretaria de Comunic
 | Secretaria | Carlos Menezes, assessor de Obras | Uma pauta sigilosa (com embargo), que nenhuma outra secretaria enxerga |
 | Editor | Ricardo Alves | Quadro com semáforo de prazo; arrastar para "Em produção" e escolher o jornalista pela carga de trabalho; agenda com choques de horário |
 | Jornalista | Paula Ribeiro | Ficha completa (porta-voz, telefone, WhatsApp), conversa com a secretaria, marcar como publicada com o link |
-| Secretário de Comunicação | Fernando Castro | Painel do mês, planilha e relatório em PDF para o prefeito |
+| Secretário de Comunicação | Fernando Castro | Painel do mês, planilha e relatório em PDF para o prefeito; tela **Equipe**: cadastrar uma pessoa e receber a senha provisória com a mensagem pronta para o WhatsApp |
 
 Em cada perfil, ative **"Avisos neste aparelho"** (no sino ou no convite da tela inicial) para receber as notificações no celular, mesmo com o sistema fechado.
 
@@ -36,6 +36,7 @@ Além do que foi pedido:
 - agenda editorial com alerta de dois eventos no mesmo dia;
 - pauta sigilosa com embargo, que não pode ser publicada antes da data;
 - trilha de auditoria imutável;
+- tela **Equipe**: a Secom cadastra, edita e desativa pessoas sem mexer no banco. Quem é cadastrado recebe uma senha provisória e cria a própria no primeiro acesso;
 - modo escuro.
 
 ## Arquitetura
@@ -109,6 +110,11 @@ A máquina de estados (`AcaoPauta`) define quem pode fazer o quê e de qual stat
   - Na API, o escopo por secretaria é aplicado em toda consulta. Pauta alheia responde 404, sem nem confirmar que ela existe.
   - No banco, o RLS cobre pautas, mensagens, histórico, notificações e perfis. Notas internas da Secom e eventos internos não chegam às secretarias.
 - **Escrita direta no banco** é negada a todos (`anon` e `authenticated`), assim como a leitura das chaves do servidor, das inscrições de push e do histórico do Flyway.
+- **Equipe:**
+  - o gestor cadastra qualquer papel; o editor, só assessorias e jornalistas;
+  - ninguém se desativa nem muda o próprio papel;
+  - desativar corta o acesso na hora (perfil inativo e login bloqueado no Supabase), sem apagar o histórico das pautas;
+  - com o modo demonstração ligado, as personas não podem ser alteradas.
 - **Concorrência:** `SELECT … FOR UPDATE` nas ações e versão otimista na edição.
 - **Proteções gerais:**
   - limite de requisições por IP;
@@ -119,8 +125,8 @@ A máquina de estados (`AcaoPauta`) define quem pode fazer o quê e de qual stat
 ## Como testar
 
 ```bash
-cd api && mvn test        # 103 testes (Java 21; o Postgres de teste já vem embutido, sem Docker)
-cd web && npm test        # 34 testes
+cd api && mvn test        # 116 testes (Java 21; o Postgres de teste já vem embutido, sem Docker)
+cd web && npm test        # 41 testes
 ```
 
 | O que | Onde | Como |
@@ -131,6 +137,7 @@ cd web && npm test        # 34 testes
 | Isolamento na API | `IsolamentoApiTest` | Listagem, detalhe, ações, agenda e relatório para cada perfil |
 | Básico obrigatório | `PrazoRespostaIntegracaoTest`, `checklistPauta.test.ts` | Envio sem data, local, porta-voz ou telefone, ou com "[telefone]"; recusa também direto no banco |
 | Avisos no celular | `CriptografiaWebPushTest`, `PushIntegracaoTest` | Reproduz byte a byte o exemplo da RFC 8291. Um serviço de push falso recebe a notificação, o teste a decifra como o celular faria, confere que inscrições expiradas somem e que endereços internos são recusados |
+| Equipe | `EquipeIntegracaoTest`, `EquipeDemonstracaoTest`, `equipe.test.ts` | Quem pode cadastrar quem; senha provisória e troca obrigatória; e-mail único sem diferenciar maiúsculas; acesso cortado na hora ao desativar, mesmo com o perfil em cache; personas da demonstração intocadas |
 | Demonstração | `SemeadorDemoTest` | Gera ~3 meses de uso real (centenas de ações pelo mesmo serviço das telas) em três datas diferentes |
 
 Estes testes de integração pegaram dois bugs que os testes de unidade não viam, antes de qualquer deploy: uma migração que travaria a primeira subida no Render e uma falha aleatória na geração da demonstração. Uma terceira falha, funções auxiliares executáveis pelo anônimo, apareceu na revisão e agora tem teste.
@@ -180,6 +187,11 @@ npm install && npm run dev
 Cada `git push` na `main` roda o CI (testes da API e da web) e publica sozinho na Vercel e no Render.
 
 Antes de apresentar, entre como Fernando e use *Restaurar dados de demonstração* no Painel. Os dados também voltam ao estado inicial todas as noites, às 4 h.
+
+**Para usar de verdade:**
+1. Ainda com a demonstração ligada, entre como Fernando e cadastre na tela Equipe o gestor real.
+2. No Render, mude `DEMO_MODE` para `false`. As personas somem da tela de entrada, e os dados param de ser restaurados.
+3. Entre como o gestor real, cadastre a equipe e desative as pessoas da demonstração. Com o modo desligado, elas deixam de ser protegidas.
 
 ## Próxima versão (poucas, de propósito)
 

@@ -2,6 +2,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api, enviar } from '@/lib/api'
 import { DiasUteis } from '@/lib/diasUteis'
 import type {
+  Credenciais,
+  DadosMembro,
+  Membro,
   Agenda,
   Feriado,
   Jornalista,
@@ -123,5 +126,29 @@ export function useAcoesPauta(id: string) {
     arquivar: acao<{ categoria: MotivoArquivamento; motivo: string }>((d) => enviar(`/pautas/${id}/arquivamento`, d)),
     cancelar: acao<string | undefined>((motivo) => enviar(`/pautas/${id}/cancelamento`, { motivo })),
     anotar: acao<string>((texto) => enviar(`/pautas/${id}/notas`, { texto })),
+  }
+}
+
+// ---- Equipe -------------------------------------------------------------------------------------
+
+export function useEquipe() {
+  return useQuery({ queryKey: ['equipe'], queryFn: () => api<Membro[]>('/equipe') })
+}
+
+export function useAcoesEquipe() {
+  const qc = useQueryClient()
+  const aoConcluir = () => {
+    qc.invalidateQueries({ queryKey: ['equipe'] })
+    qc.invalidateQueries({ queryKey: ['jornalistas'] })
+  }
+  return {
+    cadastrar: useMutation({ mutationFn: (d: DadosMembro) => enviar<Credenciais>('/equipe', d), onSuccess: aoConcluir }),
+    editar: useMutation({
+      mutationFn: ({ id, dados }: { id: string; dados: DadosMembro }) => enviar<Membro>(`/equipe/${id}`, dados, 'PUT'),
+      onSuccess: aoConcluir,
+    }),
+    novaSenha: useMutation({ mutationFn: (id: string) => enviar<Credenciais>(`/equipe/${id}/senha-provisoria`), onSuccess: aoConcluir }),
+    desativar: useMutation({ mutationFn: (id: string) => enviar<Membro>(`/equipe/${id}/desativacao`), onSuccess: aoConcluir }),
+    reativar: useMutation({ mutationFn: (id: string) => enviar<Membro>(`/equipe/${id}/reativacao`), onSuccess: aoConcluir }),
   }
 }

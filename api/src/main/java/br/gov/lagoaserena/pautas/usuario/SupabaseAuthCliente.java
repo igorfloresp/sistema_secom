@@ -1,4 +1,4 @@
-package br.gov.lagoaserena.pautas.demo;
+package br.gov.lagoaserena.pautas.usuario;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
-/** Chamadas à API de autenticação do Supabase usadas pelo modo demonstração. */
+/** Chamadas à API administrativa do Supabase Auth: cadastro da equipe, senhas e modo demonstração. */
 @Component
 public class SupabaseAuthCliente {
 
@@ -89,6 +89,20 @@ public class SupabaseAuthCliente {
                 .headers(h -> admin(h))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("password", senha))
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    /**
+     * Bloqueia (ou libera) o login no próprio Supabase. É a segunda barreira de quem foi
+     * desativado: além do perfil inativo, a pessoa não consegue nem obter um token novo.
+     */
+    public void bloquear(UUID id, boolean bloqueado) {
+        http.put()
+                .uri("/admin/users/{id}", id)
+                .headers(h -> admin(h))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("ban_duration", bloqueado ? "876000h" : "none"))
                 .retrieve()
                 .toBodilessEntity();
     }

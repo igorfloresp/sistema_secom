@@ -2,6 +2,7 @@ package br.gov.lagoaserena.pautas.demo;
 
 import java.util.List;
 
+import br.gov.lagoaserena.pautas.usuario.SupabaseAuthCliente;
 import br.gov.lagoaserena.pautas.config.AppProperties;
 import br.gov.lagoaserena.pautas.dominio.Papel;
 import br.gov.lagoaserena.pautas.dominio.RegraNegocioException;

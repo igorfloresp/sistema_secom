@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
 
-import br.gov.lagoaserena.pautas.demo.SupabaseAuthCliente;
+import br.gov.lagoaserena.pautas.usuario.SupabaseAuthCliente;
 import br.gov.lagoaserena.pautas.dominio.Papel;
 import br.gov.lagoaserena.pautas.dominio.TipoPauta;
 import br.gov.lagoaserena.pautas.pauta.dto.PautaRequest;

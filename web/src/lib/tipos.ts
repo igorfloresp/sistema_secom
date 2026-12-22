@@ -42,6 +42,45 @@ export interface Me {
   papel: Papel
   cargo?: string
   secretaria?: Secretaria
+  /** Entrou com a senha provisória gerada pela Secom: precisa criar a própria. */
+  senhaProvisoria: boolean
+  /** Persona do modo demonstração (a senha dela é fixa). */
+  demonstracao: boolean
+}
+
+/** Pessoa da equipe, vista na tela Equipe (br.gov.lagoaserena.pautas.equipe.EquipeDtos). */
+export interface Membro {
+  id: string
+  nome: string
+  email: string
+  papel: Papel
+  secretaria?: Secretaria
+  cargo?: string
+  telefone?: string
+  ativo: boolean
+  senhaProvisoria: boolean
+  desativadoEm?: string
+  pautasEmProducao: number
+  /** É quem está logado. */
+  eu: boolean
+  /** Persona da demonstração: não pode ser alterada. */
+  protegido: boolean
+  /** O papel de quem está logado permite alterar esta pessoa. */
+  gerenciavel: boolean
+}
+
+export interface DadosMembro {
+  nome: string
+  email?: string
+  papel: Papel
+  secretariaId?: number
+  cargo?: string
+  telefone?: string
+}
+
+export interface Credenciais {
+  membro: Membro
+  senhaProvisoria: string
 }
 
 export interface SituacaoSla {

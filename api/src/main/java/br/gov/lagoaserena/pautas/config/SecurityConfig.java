@@ -53,7 +53,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/pautas/*").hasRole("SECRETARIA")
                         .requestMatchers(HttpMethod.POST, "/api/pautas/*/analise", "/api/pautas/*/perguntas", "/api/pautas/*/aprovacao",
                                 "/api/pautas/*/atribuicao", "/api/pautas/*/arquivamento").hasAnyRole("EDITOR", "GESTOR")
-                        .requestMatchers("/api/jornalistas/**", "/api/relatorios/**").hasAnyRole("EDITOR", "GESTOR")
+                        .requestMatchers("/api/jornalistas/**", "/api/relatorios/**", "/api/equipe/**").hasAnyRole("EDITOR", "GESTOR")
                         .requestMatchers(HttpMethod.POST, "/api/demo/restauracao").hasRole("GESTOR")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
