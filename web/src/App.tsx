@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth/AuthProvider'
 import { Shell } from './components/Shell'
+import { AvisoNovaVersao } from './components/AvisoNovaVersao'
 import { Girando } from './components/Estados'
 import { Marca } from './components/Logo'
 import { inicioDo } from './lib/rotas'
@@ -61,6 +62,8 @@ const SECOM: Papel[] = ['EDITOR', 'GESTOR']
 
 export function App() {
   return (
+    <>
+    <AvisoNovaVersao />
     <Suspense fallback={<TelaCarregando />}>
       <Routes>
         <Route path="/entrar" element={<Entrar />} />
@@ -101,5 +104,6 @@ export function App() {
         </Route>
       </Routes>
     </Suspense>
+    </>
   )
 }

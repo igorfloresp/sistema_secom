@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, enviar } from '@/lib/api'
+import { traduzirErroLogin } from '@/lib/mensagensLogin'
 import { supabase } from '@/lib/supabase'
 import type { Me } from '@/lib/tipos'
 
@@ -46,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const entrar = useCallback(async (email: string, senha: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
-    if (error) throw new Error(error.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.' : error.message)
+    if (error) throw new Error(traduzirErroLogin(error.message))
   }, [])
 
   const entrarComoPersona = useCallback(async (persona: string) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, BarChart3, Building2, ChevronDown, Clock3, HardHat, KanbanSquare, Newspaper, Smartphone } from 'lucide-react'
 import clsx from 'clsx'
@@ -32,7 +32,8 @@ export default function Entrar() {
   const destino = (useLocation().state as { de?: string } | null)?.de
   const personas = usePersonas()
   const [entrando, setEntrando] = useState<string | null>(null)
-  const [erro, setErro] = useState<string | null>(null)
+  const [erro, setErro] = useState<{ texto: string; origem: 'persona' | 'email' } | null>(null)
+  const formEmail = useRef<HTMLFormElement>(null)
   const [mostrarEmail, setMostrarEmail] = useState(false)
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -45,6 +46,14 @@ export default function Entrar() {
     return () => clearTimeout(t)
   }, [personas.isPending])
 
+  // O formulário abre no fim da página: traz para a vista e já põe o cursor no e-mail.
+  useEffect(() => {
+    if (!mostrarEmail) return
+    const form = formEmail.current
+    form?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    form?.querySelector<HTMLInputElement>('#email')?.focus({ preventScroll: true })
+  }, [mostrarEmail])
+
   if (sessao && me) return <Navigate to={destino ?? inicioDo(me.papel)} replace />
 
   const comoPersona = async (p: Persona) => {
@@ -54,7 +63,7 @@ export default function Entrar() {
       await entrarComoPersona(p.chave)
       navigate(destino ?? '/', { replace: true })
     } catch (e) {
-      setErro((e as Error).message)
+      setErro({ texto: (e as Error).message, origem: 'persona' })
       setEntrando(null)
     }
   }
@@ -67,7 +76,7 @@ export default function Entrar() {
       await entrar(email, senha)
       navigate(destino ?? '/', { replace: true })
     } catch (err) {
-      setErro((err as Error).message)
+      setErro({ texto: (err as Error).message, origem: 'email' })
       setEntrando(null)
     }
   }
@@ -166,9 +175,9 @@ export default function Entrar() {
             )}
           </div>
 
-          {erro && (
+          {erro?.origem === 'persona' && (
             <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950 dark:text-red-200">
-              {erro}
+              {erro.texto}
             </p>
           )}
 
@@ -183,7 +192,7 @@ export default function Entrar() {
               <ChevronDown className={clsx('h-4 w-4 transition', mostrarEmail && 'rotate-180')} />
             </button>
             {mostrarEmail && (
-              <form onSubmit={comEmail} className="mt-4 space-y-4">
+              <form ref={formEmail} onSubmit={comEmail} className="mt-4 scroll-mb-6 space-y-4">
                 <div>
                   <label htmlFor="email" className="rotulo">
                     E-mail
@@ -204,6 +213,11 @@ export default function Entrar() {
                     onChange={(e) => setSenha(e.target.value)}
                   />
                 </div>
+                {erro?.origem === 'email' && (
+                  <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800 dark:bg-red-950 dark:text-red-200">
+                    {erro.texto}
+                  </p>
+                )}
                 <button type="submit" className="btn-primario w-full" disabled={entrando !== null}>
                   {entrando === 'email' && <Girando />} Entrar
                 </button>

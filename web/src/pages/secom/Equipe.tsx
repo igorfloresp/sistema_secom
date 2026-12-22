@@ -3,7 +3,7 @@ import { Check, Copy, KeyRound, Newspaper, Pencil, Search, ShieldCheck, Sparkles
 import clsx from 'clsx'
 import { useMe } from '@/auth/AuthProvider'
 import { useAcoesEquipe, useEquipe, useSecretarias } from '@/hooks/consultas'
-import { Dialogo } from '@/components/Dialogo'
+import { Dialogo, RodapeDialogo } from '@/components/Dialogo'
 import { ErroCarga, Girando, ListaCarregando, Vazio } from '@/components/Estados'
 import { SecretariaChip } from '@/components/Selos'
 import { useToast } from '@/components/Toast'
@@ -257,12 +257,13 @@ function CartaoMembro({
       </div>
 
       <div className="mt-auto pt-3">
-        {m.protegido ? (
-          <p className="text-xs text-areia-500 dark:text-areia-400">Pessoa da demonstração. Para testar, cadastre uma pessoa nova.</p>
-        ) : !m.gerenciavel && !m.eu ? (
+        {/* A permissão vem antes: para o editor, "só um gestor pode alterar" explica melhor do que "é da demonstração". */}
+        {!m.gerenciavel && !m.eu ? (
           <p className="flex items-center gap-1 text-xs text-areia-500 dark:text-areia-400">
             <ShieldCheck className="h-3.5 w-3.5" /> Só um gestor pode alterar.
           </p>
+        ) : m.protegido ? (
+          <p className="text-xs text-areia-500 dark:text-areia-400">Pessoa da demonstração. Para testar, cadastre uma pessoa nova.</p>
         ) : (
           <div className="-mx-1.5 flex flex-wrap gap-1">
             {podeEditar && (
@@ -373,7 +374,7 @@ function CamposMembro({ membro, aoFechar, aoCadastrar }: { membro?: Membro; aoFe
   const mostrar = (campo: keyof typeof erros) => (tentou ? erros[campo] : undefined)
 
   return (
-    <form onSubmit={enviar} noValidate className="space-y-4">
+    <form id="form-membro" onSubmit={enviar} noValidate className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="eq-nome" className="rotulo">
@@ -443,7 +444,7 @@ function CamposMembro({ membro, aoFechar, aoCadastrar }: { membro?: Membro; aoFe
               <input
                 type="radio"
                 name="papel"
-                className="mt-0.5 h-4 w-4 text-lagoa-600 focus:ring-lagoa-500"
+                className="mt-0.5 h-4 w-4 shrink-0 text-lagoa-600 focus:ring-lagoa-500"
                 checked={papel === p.valor}
                 onChange={() => setPapel(p.valor)}
                 disabled={editandoAMim}
@@ -524,15 +525,17 @@ function CamposMembro({ membro, aoFechar, aoCadastrar }: { membro?: Membro; aoFe
         </p>
       )}
 
-      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-        <button type="button" className="btn-secundario" onClick={aoFechar}>
-          Cancelar
-        </button>
-        <button type="submit" className="btn-primario" disabled={enviando}>
-          {enviando ? <Girando /> : membro ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-          {membro ? 'Salvar' : 'Cadastrar e gerar acesso'}
-        </button>
-      </div>
+      <RodapeDialogo>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" className="btn-secundario" onClick={aoFechar}>
+            Cancelar
+          </button>
+          <button type="submit" form="form-membro" className="btn-primario" disabled={enviando}>
+            {enviando ? <Girando /> : membro ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+            {membro ? 'Salvar' : 'Cadastrar e gerar acesso'}
+          </button>
+        </div>
+      </RodapeDialogo>
     </form>
   )
 }
@@ -659,10 +662,10 @@ function DialogoCredenciais({ credenciais, aoFechar }: { credenciais: { dados: C
           <div className="flex flex-col gap-2 sm:flex-row">
             <button type="button" className="btn-secundario flex-1" onClick={() => copiar('mensagem')}>
               {copiado === 'mensagem' ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-              {copiado === 'mensagem' ? 'Mensagem copiada!' : 'Copiar mensagem pronta'}
+              <span className="whitespace-nowrap">{copiado === 'mensagem' ? 'Mensagem copiada!' : 'Copiar mensagem'}</span>
             </button>
             {whatsapp && (
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn flex-1 bg-[#1b7f45] text-white hover:bg-[#166b3a]">
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn flex-1 whitespace-nowrap bg-[#1b7f45] text-white hover:bg-[#166b3a]">
                 Enviar pelo WhatsApp
               </a>
             )}

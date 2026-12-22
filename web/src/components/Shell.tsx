@@ -94,7 +94,7 @@ export function Shell() {
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lagoa-600 text-sm font-extrabold text-white">{iniciais(me.nome)}</span>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold">{me.nome}</p>
-              <p className="truncate text-xs text-areia-500 dark:text-areia-400">{me.secretaria?.nome ?? ROTULO_PAPEL[me.papel]}</p>
+              <p className="line-clamp-2 text-xs leading-snug text-areia-500 dark:text-areia-400">{me.secretaria?.nome ?? ROTULO_PAPEL[me.papel]}</p>
             </div>
           </div>
           <div className="mt-3 flex gap-2">
