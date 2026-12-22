@@ -216,7 +216,7 @@ class EquipeIntegracaoTest extends TesteIntegracao {
     }
 
     @Test
-    @DisplayName("Desativar corta o acesso na hora, bloqueia o login e mantém o histórico; reativar devolve")
+    @DisplayName("Desativar corta o acesso na hora, descarta a senha e mantém o histórico; reativar gera senha provisória")
     void desativarEReativar() throws Exception {
         UsuarioAtual secretariaObras = usuario("Carlos", Papel.SECRETARIA, 3);
         relogio.em("2026-03-02T09:00");
@@ -232,7 +232,11 @@ class EquipeIntegracaoTest extends TesteIntegracao {
                 .andExpect(jsonPath("$.ativo").value(false))
                 .andExpect(jsonPath("$.desativadoEm").isNotEmpty());
 
-        verify(auth).bloquear(jornalista.id(), true);
+        // A senha vira uma aleatória que ninguém conhece; sem "ban", que revelaria a conta no login
+        var descartada = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(auth).definirSenha(eq(jornalista.id()), descartada.capture());
+        assertThat(descartada.getValue()).hasSizeGreaterThanOrEqualTo(40).doesNotMatch(PADRAO_SENHA);
+        verify(auth, never()).bloquear(any(), org.mockito.ArgumentMatchers.eq(true));
         assertThat(perfis.buscarAtivo(jornalista.id())).isEmpty();
         assertThatThrownBy(() -> conversor.convert(jwtDe(jornalista.id()))).isInstanceOf(DisabledException.class);
         mvc.perform(get("/api/jornalistas").with(como(editor)))
@@ -244,11 +248,20 @@ class EquipeIntegracaoTest extends TesteIntegracao {
         mvc.perform(post("/api/equipe/" + jornalista.id() + "/senha-provisoria").with(como(editor)))
                 .andExpect(status().isUnprocessableEntity());
 
-        mvc.perform(post("/api/equipe/" + jornalista.id() + "/reativacao").with(como(editor)))
+        // Reativar devolve o acesso com uma senha provisória nova, como no cadastro
+        String resposta = mvc.perform(post("/api/equipe/" + jornalista.id() + "/reativacao").with(como(editor)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ativo").value(true));
-        verify(auth).bloquear(jornalista.id(), false);
+                .andExpect(jsonPath("$.membro.ativo").value(true))
+                .andExpect(jsonPath("$.membro.senhaProvisoria").value(true))
+                .andExpect(jsonPath("$.senhaProvisoria").value(matchesPattern(PADRAO_SENHA)))
+                .andReturn().getResponse().getContentAsString();
+        verify(auth).definirSenha(jornalista.id(), json.readTree(resposta).get("senhaProvisoria").asText());
+        verify(auth).bloquear(jornalista.id(), false); // limpa bloqueio de versões antigas
         assertThat(conversor.convert(jwtDe(jornalista.id()))).isNotNull();
+
+        mvc.perform(post("/api/equipe/" + jornalista.id() + "/reativacao").with(como(editor)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Esta pessoa já está ativa."));
     }
 
     @Test

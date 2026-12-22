@@ -149,6 +149,6 @@ export function useAcoesEquipe() {
     }),
     novaSenha: useMutation({ mutationFn: (id: string) => enviar<Credenciais>(`/equipe/${id}/senha-provisoria`), onSuccess: aoConcluir }),
     desativar: useMutation({ mutationFn: (id: string) => enviar<Membro>(`/equipe/${id}/desativacao`), onSuccess: aoConcluir }),
-    reativar: useMutation({ mutationFn: (id: string) => enviar<Membro>(`/equipe/${id}/reativacao`), onSuccess: aoConcluir }),
+    reativar: useMutation({ mutationFn: (id: string) => enviar<Credenciais>(`/equipe/${id}/reativacao`), onSuccess: aoConcluir }),
   }
 }

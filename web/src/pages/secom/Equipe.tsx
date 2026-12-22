@@ -57,7 +57,7 @@ export default function Equipe() {
   const [papel, setPapel] = useState<FiltroPapel>('TODOS')
   const [mostrarDesativadas, setMostrarDesativadas] = useState(false)
   const [formulario, setFormulario] = useState<{ membro?: Membro } | null>(null)
-  const [credenciais, setCredenciais] = useState<{ dados: Credenciais; nova: boolean } | null>(null)
+  const [credenciais, setCredenciais] = useState<{ dados: Credenciais; motivo: MotivoCredenciais } | null>(null)
   const [confirmacao, setConfirmacao] = useState<Confirmacao | null>(null)
 
   const membros = useMemo(() => equipe.data ?? [], [equipe.data])
@@ -67,8 +67,7 @@ export default function Equipe() {
 
   const reativar = async (m: Membro) => {
     try {
-      await acoes.reativar.mutateAsync(m.id)
-      toast.sucesso(`${primeiroNome(m.nome)} voltou a ter acesso`)
+      setCredenciais({ dados: await acoes.reativar.mutateAsync(m.id), motivo: 'reativacao' })
     } catch (e) {
       toast.erro('Não foi possível reativar', e instanceof ErroApi ? e.message : undefined)
     }
@@ -165,7 +164,7 @@ export default function Equipe() {
         aoFechar={() => setFormulario(null)}
         aoCadastrar={(c) => {
           setFormulario(null)
-          setCredenciais({ dados: c, nova: true })
+          setCredenciais({ dados: c, motivo: 'cadastro' })
         }}
       />
 
@@ -174,7 +173,7 @@ export default function Equipe() {
         aoFechar={() => setConfirmacao(null)}
         aoGerarSenha={(c) => {
           setConfirmacao(null)
-          setCredenciais({ dados: c, nova: false })
+          setCredenciais({ dados: c, motivo: 'nova-senha' })
         }}
       />
 
@@ -566,7 +565,7 @@ function Confirmar({
     try {
       if (confirmacao.tipo === 'desativar') {
         await acoes.desativar.mutateAsync(m.id)
-        toast.sucesso(`${primeiroNome(m.nome)} foi desativada`, 'O acesso foi cortado na hora.')
+        toast.sucesso(`Acesso de ${primeiroNome(m.nome)} desativado`, 'A pessoa perdeu o acesso na hora, também no celular.')
         fechar()
       } else {
         aoGerarSenha(await acoes.novaSenha.mutateAsync(m.id))
@@ -587,7 +586,7 @@ function Confirmar({
         <div className="space-y-4 text-sm text-areia-700 dark:text-areia-300">
           {desativar ? (
             <>
-              <p>A pessoa perde o acesso na hora, também no celular. O histórico das pautas continua com o nome dela, e você pode reativar quando quiser.</p>
+              <p>A pessoa perde o acesso na hora, também no celular: a senha dela deixa de valer. O histórico das pautas continua com o nome dela. Se reativar, você recebe uma senha provisória nova para repassar.</p>
               {m.pautasEmProducao > 0 && (
                 <p className="rounded-xl bg-amber-50 px-3 py-2 font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                   {primeiroNome(m.nome)} tem {m.pautasEmProducao} {m.pautasEmProducao === 1 ? 'matéria' : 'matérias'} em produção. Depois, reatribua no Quadro.
@@ -617,7 +616,21 @@ function Confirmar({
   )
 }
 
-function DialogoCredenciais({ credenciais, aoFechar }: { credenciais: { dados: Credenciais; nova: boolean } | null; aoFechar: () => void }) {
+type MotivoCredenciais = 'cadastro' | 'nova-senha' | 'reativacao'
+
+const TITULO_CREDENCIAIS: Record<MotivoCredenciais, (nome: string) => string> = {
+  cadastro: (n) => `Acesso de ${n} pronto`,
+  'nova-senha': (n) => `Nova senha de ${n}`,
+  reativacao: (n) => `${n} voltou a ter acesso`,
+}
+
+function DialogoCredenciais({
+  credenciais,
+  aoFechar,
+}: {
+  credenciais: { dados: Credenciais; motivo: MotivoCredenciais } | null
+  aoFechar: () => void
+}) {
   const [copiado, setCopiado] = useState<'senha' | 'mensagem' | null>(null)
   const m = credenciais?.dados.membro
   const senha = credenciais?.dados.senhaProvisoria ?? ''
@@ -635,7 +648,7 @@ function DialogoCredenciais({ credenciais, aoFechar }: { credenciais: { dados: C
     <Dialogo
       aberto={credenciais !== null}
       aoFechar={aoFechar}
-      titulo={m ? (credenciais?.nova ? `Acesso de ${primeiroNome(m.nome)} pronto` : `Nova senha de ${primeiroNome(m.nome)}`) : ''}
+      titulo={m && credenciais ? TITULO_CREDENCIAIS[credenciais.motivo](primeiroNome(m.nome)) : ''}
       descricao="Esta senha aparece só agora. Repasse à pessoa: no primeiro acesso, ela cria a própria."
     >
       {m && (

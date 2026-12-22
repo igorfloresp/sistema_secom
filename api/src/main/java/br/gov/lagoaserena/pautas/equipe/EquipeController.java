@@ -59,7 +59,7 @@ public class EquipeController {
     }
 
     @PostMapping("/{id}/reativacao")
-    Membro reativar(@AuthenticationPrincipal UsuarioAtual u, @PathVariable UUID id) {
+    Credenciais reativar(@AuthenticationPrincipal UsuarioAtual u, @PathVariable UUID id) {
         return service.reativar(u, id);
     }
 }

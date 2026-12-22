@@ -113,7 +113,8 @@ A máquina de estados (`AcaoPauta`) define quem pode fazer o quê e de qual stat
 - **Equipe:**
   - o gestor cadastra qualquer papel; o editor, só assessorias e jornalistas;
   - ninguém se desativa nem muda o próprio papel;
-  - desativar corta o acesso na hora (perfil inativo e login bloqueado no Supabase), sem apagar o histórico das pautas;
+  - desativar corta o acesso na hora, sem apagar o histórico das pautas: o perfil fica inativo e a senha vira uma aleatória que ninguém conhece. Não usamos o bloqueio do Supabase, que é conferido antes da senha e revelaria a qualquer um, só pelo e-mail, que a conta existe. Para quem tenta entrar, conta desativada e senha errada recebem a mesma resposta;
+  - reativar gera uma senha provisória nova;
   - com o modo demonstração ligado, as personas não podem ser alteradas.
 - **Concorrência:** `SELECT … FOR UPDATE` nas ações e versão otimista na edição.
 - **Proteções gerais:**

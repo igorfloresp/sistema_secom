@@ -34,8 +34,11 @@ import org.springframework.web.client.RestClientException;
  *   <li>Gestor cadastra e altera qualquer pessoa; editor, só assessorias e jornalistas.</li>
  *   <li>Ninguém desativa a si mesmo nem muda o próprio papel (evita ficar sem acesso).</li>
  *   <li>Quem é cadastrado recebe uma senha provisória e cria a própria no primeiro acesso.</li>
- *   <li>Desativar não apaga nada: a pessoa perde o acesso na hora (perfil inativo e login
- *       bloqueado no Supabase), e o histórico das pautas continua com o nome dela.</li>
+ *   <li>Desativar não apaga nada: a pessoa perde o acesso na hora (perfil inativo e senha
+ *       trocada por uma aleatória que ninguém conhece), e o histórico das pautas continua com
+ *       o nome dela. Não usamos o bloqueio ("ban") do Supabase de propósito: ele é conferido
+ *       antes da senha, e quem soubesse só o e-mail descobriria que a conta existe.</li>
+ *   <li>Reativar gera uma senha provisória nova, entregue como no cadastro.</li>
  *   <li>Com o modo demonstração ligado, as pessoas da demonstração ficam intocadas.</li>
  * </ul>
  */
@@ -139,23 +142,40 @@ public class EquipeService {
     public Membro desativar(UsuarioAtual ator, UUID id) {
         EquipeRepository.Linha alvo = buscarParaGerenciar(ator, id, "desativar a si mesmo");
         if (alvo.ativo()) {
-            bloquearLogin(id, true);
+            if (auth.configurado()) { // sem Supabase (desenvolvimento local), o perfil inativo já barra o acesso
+                try {
+                    auth.definirSenha(id, senhaDescartavel());
+                } catch (RestClientException e) {
+                    throw falhaNoLogin("desativar", e);
+                }
+            }
             repo.definirAtivo(id, false, OffsetDateTime.now(relogio));
+            repo.marcarSenhaProvisoria(id, false);
             perfis.esquecer(id);
             log.info("Equipe: {} desativou {}", ator.id(), id);
         }
         return buscarMembro(id, ator);
     }
 
-    public Membro reativar(UsuarioAtual ator, UUID id) {
+    /** Devolve o acesso com uma senha provisória nova (a antiga foi descartada ao desativar). */
+    public Credenciais reativar(UsuarioAtual ator, UUID id) {
         EquipeRepository.Linha alvo = buscarParaGerenciar(ator, id, "reativar a si mesmo");
-        if (!alvo.ativo()) {
-            bloquearLogin(id, false);
-            repo.definirAtivo(id, true, null);
-            perfis.esquecer(id);
-            log.info("Equipe: {} reativou {}", ator.id(), id);
+        if (alvo.ativo()) {
+            throw new RegraNegocioException("Esta pessoa já está ativa.");
         }
-        return buscarMembro(id, ator);
+        exigirAuthConfigurado();
+        String senha = senhaProvisoria();
+        try {
+            auth.definirSenha(id, senha);
+            auth.bloquear(id, false); // limpa um bloqueio antigo, de antes desta regra
+        } catch (RestClientException e) {
+            throw falhaNoLogin("reativar", e);
+        }
+        repo.definirAtivo(id, true, null);
+        repo.marcarSenhaProvisoria(id, true);
+        perfis.esquecer(id);
+        log.info("Equipe: {} reativou {}", ator.id(), id);
+        return new Credenciais(buscarMembro(id, ator), senha);
     }
 
     /** A própria pessoa cria a senha dela (obrigatório depois de uma senha provisória). */
@@ -265,20 +285,16 @@ public class EquipeService {
         }
     }
 
-    private void bloquearLogin(UUID id, boolean bloqueado) {
-        if (!auth.configurado()) {
-            return; // sem Supabase (desenvolvimento local), o perfil inativo já barra o acesso
-        }
-        try {
-            auth.bloquear(id, bloqueado);
-        } catch (RestClientException e) {
-            throw falhaNoLogin(bloqueado ? "desativar" : "reativar", e);
-        }
-    }
-
     private static RegraNegocioException falhaNoLogin(String acao, RestClientException e) {
         log.warn("Equipe: falha no Supabase Auth ao {}: {}", acao, e.getMessage());
         return new RegraNegocioException("Não foi possível " + acao + " agora: o serviço de login não respondeu. Tente de novo em instantes.");
+    }
+
+    /** 40 caracteres aleatórios que ninguém vê: é o que tira o acesso de quem foi desativado. */
+    static String senhaDescartavel() {
+        byte[] bytes = new byte[30];
+        ALEATORIO.nextBytes(bytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     static String senhaProvisoria() {

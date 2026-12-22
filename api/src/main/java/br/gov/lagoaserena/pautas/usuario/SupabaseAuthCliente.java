@@ -94,8 +94,9 @@ public class SupabaseAuthCliente {
     }
 
     /**
-     * Bloqueia (ou libera) o login no próprio Supabase. É a segunda barreira de quem foi
-     * desativado: além do perfil inativo, a pessoa não consegue nem obter um token novo.
+     * Bloqueia (ou libera) o login no próprio Supabase. Hoje só liberamos: a desativação troca
+     * a senha por uma aleatória, porque o Supabase confere o bloqueio antes da senha e revelaria,
+     * a quem soubesse só o e-mail, que a conta existe.
      */
     public void bloquear(UUID id, boolean bloqueado) {
         http.put()
